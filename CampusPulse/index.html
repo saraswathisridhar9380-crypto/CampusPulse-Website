@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7eff8">
+  <title>CampusPulse | Smart Campus Crowd Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- QR code generation for location pages -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Charts for crowd history -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="CampusPulse dashboard">
+        <span class="brand-mark">✦</span><span>Campus<span class="brand-accent">Pulse</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-nav="dashboard"><span>▦</span> Overview</a>
+        <a class="nav-link" href="#heatmap" data-nav="heatmap"><span>◉</span> Campus heatmap</a>
+        <a class="nav-link" href="#analytics" data-nav="analytics"><span>▥</span> Analytics</a>
+      </nav>
+      <div class="side-label locations-label">CAMPUS LOCATIONS</div>
+      <nav class="nav-list" id="locationNav" aria-label="Campus locations"></nav>
+      <div class="sidebar-bottom">
+        <div class="tip-card"><span class="tip-icon">💡</span><strong>Campus tip</strong><p>Check crowd levels before heading to your next stop.</p></div>
+        <div class="privacy-note">● Demo mode · Data stays in this browser</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb"><span>CampusPulse</span><span class="crumb-sep">/</span><strong id="crumbCurrent">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="live-indicator"><i></i> DEMO LIVE</span>
+          <div class="avatar" title="Campus visitor">CP</div>
+        </div>
+      </header>
+
+      <section class="page active" id="dashboardPage">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR CAMPUS, AT A GLANCE</div><h1>Good day! <span class="wave">✦</span></h1><p class="muted">Here's what's happening around your campus right now.</p></div>
+          <div class="date-pill" id="todayDate"></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card stat-pink"><div class="stat-top"><span>Total people on campus</span><span class="stat-icon">♙</span></div><div class="stat-value" id="totalPeople">0</div><div class="stat-foot"><span class="trend-dot"></span> Active check-ins</div></article>
+          <article class="stat-card stat-blue"><div class="stat-top"><span>Tracked locations</span><span class="stat-icon">⌖</span></div><div class="stat-value">05</div><div class="stat-foot">Across your campus</div></article>
+          <article class="stat-card stat-mint"><div class="stat-top"><span>Campus capacity</span><span class="stat-icon">▤</span></div><div class="stat-value" id="capacityValue">0</div><div class="stat-foot">Combined maximum capacity</div></article>
+          <article class="stat-card stat-lavender"><div class="stat-top"><span>Average occupancy</span><span class="stat-icon">◌</span></div><div class="stat-value" id="averageOccupancy">0%</div><div class="stat-foot">Across all locations</div></article>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">CAMPUS OVERVIEW</div><h2>Location crowd levels</h2></div><a class="text-link" href="#heatmap">View heatmap →</a></div>
+        <div class="location-grid" id="dashboardLocations"></div>
+
+        <div class="bottom-grid">
+          <article class="panel campus-panel"><div class="panel-heading"><div><h3>Campus crowd snapshot</h3><p class="muted small">A quick view of all five locations</p></div><span class="soft-tag">LIVE COUNTS</span></div><div id="miniHeatmap" class="mini-heatmap"></div></article>
+          <article class="panel activity-panel"><div class="panel-heading"><div><h3>Recent activity</h3><p class="muted small">Latest check-in events on this device</p></div></div><div id="recentActivity" class="activity-list"></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="heatmapPage">
+        <div class="page-heading"><div class="eyebrow">VISUAL CAMPUS OVERVIEW</div><h1>Campus heatmap</h1><p class="muted">See which areas are quiet, moderately busy, or crowded.</p></div>
+        <div class="heat-legend"><span><i class="legend-dot low"></i> Low · 0–39%</span><span><i class="legend-dot medium"></i> Moderate · 40–74%</span><span><i class="legend-dot high"></i> High · 75–100%</span></div>
+        <div class="campus-map panel">
+          <div class="map-title"><span>✦</span> CAMPUS ZONE MAP <small>Illustrative layout · not to scale</small></div>
+          <div class="map-road road-horizontal"></div><div class="map-road road-vertical"></div>
+          <div class="map-node node-library" data-map-location="library"><span class="map-emoji">📚</span><b>Library</b><small id="map-library">0 people</small></div>
+          <div class="map-node node-canteen" data-map-location="canteen"><span class="map-emoji">☕</span><b>Canteen</b><small id="map-canteen">0 people</small></div>
+          <div class="map-node node-classrooms" data-map-location="classrooms"><span class="map-emoji">🏫</span><b>Classrooms</b><small id="map-classrooms">0 people</small></div>
+          <div class="map-node node-parking" data-map-location="parking"><span class="map-emoji">🅿️</span><b>Parking Area</b><small id="map-parking">0 people</small></div>
+          <div class="map-node node-entrance" data-map-location="entrance"><span class="map-emoji">🚪</span><b>Main Entrance</b><small id="map-entrance">0 people</small></div>
+          <div class="map-center">CAMPUS<br><strong>GREEN</strong></div>
+        </div>
+        <div class="section-heading"><div><h2>Live location status</h2><p class="muted small">Select a location to view details and check in.</p></div></div>
+        <div class="location-grid" id="heatmapLocations"></div>
+      </section>
+
+      <section class="page" id="analyticsPage">
+        <div class="page-heading"><div class="eyebrow">CAMPUS INSIGHTS</div><h1>Crowd analytics</h1><p class="muted">Understand how campus spaces are being used.</p></div>
+        <div class="stats-grid compact-stats">
+          <article class="stat-card stat-pink"><div class="stat-top"><span>Check-ins today</span><span class="stat-icon">↗</span></div><div class="stat-value" id="checkinsToday">0</div><div class="stat-foot">Recorded on this browser</div></article>
+          <article class="stat-card stat-blue"><div class="stat-top"><span>Check-outs today</span><span class="stat-icon">↙</span></div><div class="stat-value" id="checkoutsToday">0</div><div class="stat-foot">Recorded on this browser</div></article>
+          <article class="stat-card stat-mint"><div class="stat-top"><span>Active now</span><span class="stat-icon">●</span></div><div class="stat-value" id="activeNow">0</div><div class="stat-foot">Current active check-ins</div></article>
+        </div>
+        <div class="charts-grid">
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Current occupancy by location</h3><p class="muted small">People checked in now</p></div></div><div class="chart-wrap"><canvas id="occupancyChart"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-heading"><div><h3>Activity over time</h3><p class="muted small">Check-ins and check-outs · recent events</p></div></div><div class="chart-wrap"><canvas id="activityChart"></canvas></div></article>
+        </div>
+        <article class="panel history-panel"><div class="panel-heading"><div><h3>Location statistics</h3><p class="muted small">Current and recorded activity</p></div></div><div class="table-wrap"><table><thead><tr><th>Location</th><th>Current</th><th>Capacity</th><th>Occupancy</th><th>Status</th><th>Today's check-ins</th></tr></thead><tbody id="analyticsTable"></tbody></table></div></article>
+        <p class="disclaimer">Analytics are based on activity recorded in this browser. Clear browser storage or use another device and the demo data will differ.</p>
+      </section>
+
+      <section class="page" id="locationPage">
+        <button class="back-link" id="backDashboard">← Back to dashboard</button>
+        <div id="locationDetail"></div>
+      </section>
+
+      <footer class="footer"><span>© 2026 CampusPulse</span><span>Designed for a smarter, more connected campus ✦</span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
